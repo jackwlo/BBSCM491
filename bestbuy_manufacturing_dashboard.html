@@ -1,0 +1,573 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+
+  .db-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary);
+  }
+  .db-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    background: #0047BB; color: #fff; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px;
+  }
+  .db-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .db-subtitle { font-size: 12px; color: var(--color-text-secondary); margin-top: 1px; }
+  .last-updated { font-size: 11px; color: var(--color-text-tertiary); }
+
+  .nav-tabs {
+    display: flex; gap: 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    padding: 0 20px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 10px 16px; font-size: 13px; cursor: pointer;
+    color: var(--color-text-secondary); border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.15s;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .nav-tab:hover { color: var(--color-text-primary); }
+  .nav-tab.active { color: #0047BB; border-bottom-color: #0047BB; font-weight: 500; }
+
+  .dashboard { padding: 16px 20px; }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md); padding: 12px 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-top: 4px; line-height: 1; }
+  .metric-delta { font-size: 11px; margin-top: 4px; }
+  .delta-up { color: #B45309; }
+  .delta-down { color: #0F6E56; }
+
+  .grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-bottom: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg); padding: 14px 16px;
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+
+  .region-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px;
+  }
+  .region-name { width: 90px; color: var(--color-text-secondary); flex-shrink: 0; font-size: 12px; }
+  .bar-track { flex: 1; height: 8px; background: var(--color-border-tertiary); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .bar-val { width: 48px; text-align: right; font-size: 12px; color: var(--color-text-primary); font-weight: 500; flex-shrink: 0; }
+
+  .tariff-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px;
+  }
+  .tariff-row:last-child { border-bottom: none; }
+  .tariff-flag { font-size: 16px; width: 24px; }
+  .tariff-name { color: var(--color-text-primary); flex: 1; margin-left: 6px; }
+  .tariff-pct {
+    font-weight: 500; padding: 2px 8px; border-radius: 4px; font-size: 12px;
+  }
+  .t-high { background: #FCEBEB; color: #A32D2D; }
+  .t-med { background: #FAEEDA; color: #854F0B; }
+  .t-low { background: #EAF3DE; color: #3B6D11; }
+
+  .intangible-item {
+    padding: 8px 10px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 8px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .intangible-item:hover { background: var(--color-background-secondary); }
+  .intangible-top { display: flex; align-items: center; justify-content: space-between; }
+  .intangible-label { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
+  .risk-badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: 500;
+  }
+  .risk-hi { background: #FCEBEB; color: #A32D2D; }
+  .risk-md { background: #FAEEDA; color: #854F0B; }
+  .risk-lo { background: #EAF3DE; color: #3B6D11; }
+  .intangible-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+
+  .slider-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .slider-label { font-size: 12px; color: var(--color-text-secondary); width: 120px; flex-shrink: 0; }
+  .slider-row input[type=range] { flex: 1; }
+  .slider-val { font-size: 12px; font-weight: 500; color: var(--color-text-primary); width: 32px; text-align: right; }
+
+  .score-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .score-table th {
+    text-align: left; font-size: 11px; font-weight: 500; color: var(--color-text-secondary);
+    padding: 4px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .score-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .score-table tr:last-child td { border-bottom: none; }
+  .score-table .rank-1 { background: #EAF3DE; }
+  .score-table .rank-2 { background: #E1F5EE; }
+  .score-table .rank-3 { background: var(--color-background-secondary); }
+
+  .score-pill {
+    display: inline-block; width: 36px; text-align: center;
+    padding: 2px 0; border-radius: 4px; font-weight: 500; font-size: 12px;
+  }
+  .s-green { background: #EAF3DE; color: #27500A; }
+  .s-teal { background: #E1F5EE; color: #085041; }
+  .s-amber { background: #FAEEDA; color: #633806; }
+  .s-red { background: #FCEBEB; color: #501313; }
+
+  .timeline-item {
+    display: flex; gap: 10px; margin-bottom: 10px;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  }
+  .tl-content { flex: 1; }
+  .tl-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  .tl-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .winner-banner {
+    background: #EAF3DE; border: 0.5px solid #C0DD97;
+    border-radius: var(--border-radius-md); padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .winner-crown { font-size: 20px; }
+  .winner-text { font-size: 13px; color: #27500A; }
+  .winner-name { font-weight: 500; font-size: 15px; color: #174004; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .section-header { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; }
+
+  .geo-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary);
+    margin: 2px 3px 2px 0;
+  }
+</style>
+
+<div class="db-header">
+  <div class="db-logo">
+    <span class="logo-badge">BEST BUY</span>
+    <div>
+      <div class="db-title">TV Manufacturing Location Intelligence</div>
+      <div class="db-subtitle">All-in cost · Tariffs · Intangibles · Weighted region scoring</div>
+    </div>
+  </div>
+  <div class="last-updated">Scenario model · FY2025–2030</div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('overview')">Overview</button>
+  <button class="nav-tab" onclick="showTab('costs')">All-in Cost</button>
+  <button class="nav-tab" onclick="showTab('tariffs')">Tariffs</button>
+  <button class="nav-tab" onclick="showTab('intangibles')">Intangibles</button>
+  <button class="nav-tab" onclick="showTab('scorer')">Region Scorer</button>
+  <button class="nav-tab" onclick="showTab('timeline')">Future Conditions</button>
+</div>
+
+<!-- OVERVIEW TAB -->
+<div id="tab-overview" class="tab-content active dashboard">
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="metric-label">China all-in cost / unit</div>
+      <div class="metric-value">$148</div>
+      <div class="metric-delta delta-up">↑ +$22 tariff exposure</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Vietnam all-in cost / unit</div>
+      <div class="metric-value">$134</div>
+      <div class="metric-delta delta-down">↓ Lowest among core regions</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">India all-in cost / unit</div>
+      <div class="metric-value">$141</div>
+      <div class="metric-delta" style="color:var(--color-text-secondary)">→ Growing capacity</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Best Buy target COGS</div>
+      <div class="metric-value">≤$130</div>
+      <div class="metric-delta delta-up">↑ Pressure on all regions</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">All-in cost by region ($/unit, 55" TV)</div>
+      <div style="margin-top:4px">
+        <div class="region-row"><span class="region-name">Vietnam</span><div class="bar-track"><div class="bar-fill" style="width:67%; background:#1D9E75"></div></div><span class="bar-val">$134</span></div>
+        <div class="region-row"><span class="region-name">India</span><div class="bar-track"><div class="bar-fill" style="width:71%; background:#1D9E75"></div></div><span class="bar-val">$141</span></div>
+        <div class="region-row"><span class="region-name">Thailand</span><div class="bar-track"><div class="bar-fill" style="width:73%; background:#BA7517"></div></div><span class="bar-val">$145</span></div>
+        <div class="region-row"><span class="region-name">China</span><div class="bar-track"><div class="bar-fill" style="width:74%; background:#BA7517"></div></div><span class="bar-val">$148</span></div>
+        <div class="region-row"><span class="region-name">Mexico</span><div class="bar-track"><div class="bar-fill" style="width:78%; background:#BA7517"></div></div><span class="bar-val">$155</span></div>
+        <div class="region-row"><span class="region-name">Poland</span><div class="bar-track"><div class="bar-fill" style="width:85%; background:#D85A30"></div></div><span class="bar-val">$169</span></div>
+        <div class="region-row"><span class="region-name">Brazil</span><div class="bar-track"><div class="bar-fill" style="width:92%; background:#D85A30"></div></div><span class="bar-val">$182</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tariff exposure (2025)</div>
+      <div class="tariff-row"><span class="tariff-flag">🇨🇳</span><span class="tariff-name">China</span><span class="tariff-pct t-high">145%</span></div>
+      <div class="tariff-row"><span class="tariff-flag">🇧🇷</span><span class="tariff-name">Brazil</span><span class="tariff-pct t-high">10%</span></div>
+      <div class="tariff-row"><span class="tariff-flag">🇵🇱</span><span class="tariff-name">Poland (EU)</span><span class="tariff-pct t-med">5.6%</span></div>
+      <div class="tariff-row"><span class="tariff-flag">🇹🇭</span><span class="tariff-name">Thailand</span><span class="tariff-pct t-med">36%</span></div>
+      <div class="tariff-row"><span class="tariff-flag">🇻🇳</span><span class="tariff-name">Vietnam</span><span class="tariff-pct t-med">46%</span></div>
+      <div class="tariff-row"><span class="tariff-flag">🇮🇳</span><span class="tariff-name">India</span><span class="tariff-pct t-low">26%</span></div>
+      <div class="tariff-row"><span class="tariff-flag">🇲🇽</span><span class="tariff-name">Mexico (USMCA)</span><span class="tariff-pct t-low">0–5%</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Brazil manufacturing — current status</div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start">
+      <div style="flex:1; min-width:200px; font-size:13px; color:var(--color-text-primary); line-height:1.7">
+        Best Buy does <strong>not currently manufacture TVs in Brazil</strong>. Brazil has historically been considered due to the Zona Franca de Manaus (Manaus Free Trade Zone), which offers favorable tax incentives. However, extremely high import duties on inputs (up to 35%), complex tax bureaucracy (the "custo Brasil"), and high all-in costs of ~$182/unit make it strategically uncompetitive versus Vietnam or India at this time. It remains a <em>watch</em> market — relevant only if Best Buy pursues significant local Brazil sales volume.
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; min-width:160px">
+        <div class="geo-tag">⚠ Custo Brasil risk</div>
+        <div class="geo-tag">⚠ High input tariffs</div>
+        <div class="geo-tag">✓ Manaus tax zone</div>
+        <div class="geo-tag">✓ Large domestic market</div>
+        <div class="geo-tag">✗ Not recommended now</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COSTS TAB -->
+<div id="tab-costs" class="tab-content dashboard">
+  <div class="section-header">All-in cost breakdown components ($/unit, 55" LED TV)</div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">Cost component breakdown by region</div>
+    <div style="overflow-x:auto">
+      <table class="score-table" style="min-width:560px">
+        <thead><tr>
+          <th>Component</th><th>China</th><th>Vietnam</th><th>India</th><th>Thailand</th><th>Poland</th><th>Mexico</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Panel + components</td><td>$62</td><td>$65</td><td>$68</td><td>$66</td><td>$74</td><td>$70</td></tr>
+          <tr><td>Assembly labor</td><td>$12</td><td>$9</td><td>$8</td><td>$10</td><td>$22</td><td>$16</td></tr>
+          <tr><td>Factory overhead</td><td>$11</td><td>$10</td><td>$11</td><td>$11</td><td>$15</td><td>$12</td></tr>
+          <tr><td>Ocean freight</td><td>$14</td><td>$14</td><td>$16</td><td>$15</td><td>$18</td><td>$8</td></tr>
+          <tr><td>Customs / duties</td><td>$28</td><td>$22</td><td>$18</td><td>$22</td><td>$18</td><td>$4</td></tr>
+          <tr><td>Compliance / quality</td><td>$8</td><td>$7</td><td>$8</td><td>$8</td><td>$10</td><td>$8</td></tr>
+          <tr><td>Currency hedge</td><td>$3</td><td>$3</td><td>$4</td><td>$3</td><td>$4</td><td>$4</td></tr>
+          <tr><td>Inventory carrying</td><td>$10</td><td>$4</td><td>$8</td><td>$10</td><td>$8</td><td>$7</td></tr>
+          <tr style="font-weight:500"><td>Total all-in</td><td>$148</td><td>$134</td><td>$141</td><td>$145</td><td>$169</td><td>$155</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Best Buy strategic cost objectives</div>
+      <div style="font-size:13px; color:var(--color-text-primary); line-height:1.8">
+        <div>🎯 Target COGS per unit: <strong>&lt;$130</strong></div>
+        <div>📦 Inventory days target: <strong>&lt;45 days</strong></div>
+        <div>🚢 Lead time goal: <strong>&lt;30 days port-to-DC</strong></div>
+        <div>🔁 Dual-source mandate: <strong>≥2 regions for Tier 1 SKUs</strong></div>
+        <div>📊 Margin protection floor: <strong>28–32% gross margin</strong></div>
+        <div>🌍 Geopolitical resilience: <strong>No single region &gt;60% of volume</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Cost trajectory 2025–2028 (index, China=100)</div>
+      <div style="font-size:12px; color:var(--color-text-secondary); margin-bottom:8px">Projected cost pressure from tariff escalation + labor inflation</div>
+      <div class="region-row"><span class="region-name">China '25</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:#E24B4A"></div></div><span class="bar-val">100</span></div>
+      <div class="region-row"><span class="region-name">China '28</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:#E24B4A"></div></div><span class="bar-val">108+</span></div>
+      <div class="region-row"><span class="region-name">Vietnam '25</span><div class="bar-track"><div class="bar-fill" style="width:90%; background:#1D9E75"></div></div><span class="bar-val">90</span></div>
+      <div class="region-row"><span class="region-name">Vietnam '28</span><div class="bar-track"><div class="bar-fill" style="width:94%; background:#1D9E75"></div></div><span class="bar-val">94</span></div>
+      <div class="region-row"><span class="region-name">India '25</span><div class="bar-track"><div class="bar-fill" style="width:95%; background:#378ADD"></div></div><span class="bar-val">95</span></div>
+      <div class="region-row"><span class="region-name">India '28</span><div class="bar-track"><div class="bar-fill" style="width:88%; background:#378ADD"></div></div><span class="bar-val">88</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TARIFFS TAB -->
+<div id="tab-tariffs" class="tab-content dashboard">
+  <div class="section-header">2025 US Tariff rates on consumer electronics / TVs</div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">Tariff detail by country of origin</div>
+    <table class="score-table">
+      <thead><tr><th>Country</th><th>Base rate</th><th>Section 301 / Special</th><th>2025 effective rate</th><th>Key risk</th></tr></thead>
+      <tbody>
+        <tr><td>🇨🇳 China</td><td>3.9%</td><td>+25–100% (Section 301)</td><td class="t-high" style="background:#FCEBEB; color:#A32D2D; font-weight:500">~145%</td><td>Full decoupling pressure</td></tr>
+        <tr><td>🇻🇳 Vietnam</td><td>3.9%</td><td>+46% (April 2025 exec order)</td><td class="t-med" style="background:#FAEEDA; color:#854F0B; font-weight:500">~46%</td><td>Chinese transshipment scrutiny</td></tr>
+        <tr><td>🇮🇳 India</td><td>0%</td><td>+26% (April 2025)</td><td class="t-med" style="background:#FAEEDA; color:#854F0B; font-weight:500">~26%</td><td>Paused 90 days — watch</td></tr>
+        <tr><td>🇹🇭 Thailand</td><td>3.9%</td><td>+36% (April 2025)</td><td class="t-med" style="background:#FAEEDA; color:#854F0B; font-weight:500">~36%</td><td>Paused 90 days — watch</td></tr>
+        <tr><td>🇵🇱 Poland (EU)</td><td>5.6%</td><td>+20% (April 2025)</td><td class="t-med" style="background:#FAEEDA; color:#854F0B; font-weight:500">~26%</td><td>EU retaliation risk</td></tr>
+        <tr><td>🇲🇽 Mexico (USMCA)</td><td>0%</td><td>0% (USMCA compliant)</td><td class="t-low" style="background:#EAF3DE; color:#3B6D11; font-weight:500">0–5%</td><td>Non-USMCA content rules</td></tr>
+        <tr><td>🇧🇷 Brazil</td><td>10%</td><td>+10% baseline</td><td class="t-med" style="background:#FAEEDA; color:#854F0B; font-weight:500">~10%</td><td>Export volume tiny; import duties high</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Tariff scenario notes</div>
+    <div style="font-size:13px; color:var(--color-text-primary); line-height:1.8">
+      <div>• <strong>China tariffs</strong> are now effectively prohibitive for most CE at 145%. Full supply chain decoupling is now a strategic necessity, not option.</div>
+      <div>• <strong>Vietnam</strong> carries transshipment risk — US Customs scrutinizes Chinese components assembled in Vietnam. Requires robust rules-of-origin documentation.</div>
+      <div>• <strong>India &amp; Thailand</strong> 90-day pause (April–July 2025) creates temporary opportunity — locking in volume now is strategically valuable.</div>
+      <div>• <strong>Mexico</strong> remains the most insulated under USMCA — but TV panel supply chains are 90%+ Asian, limiting USMCA qualification.</div>
+    </div>
+  </div>
+</div>
+
+<!-- INTANGIBLES TAB -->
+<div id="tab-intangibles" class="tab-content dashboard">
+  <div class="section-header">Labor quality &amp; management intangibles</div>
+  <div class="grid-2">
+    <div>
+      <div class="intangible-item" onclick="sendPrompt('Tell me more about Chinese management impact on Vietnam manufacturing workers')">
+        <div class="intangible-top">
+          <span class="intangible-label">Chinese management in Vietnam</span>
+          <span class="risk-badge risk-hi">High risk</span>
+        </div>
+        <div class="intangible-desc">BOE &amp; other Chinese-managed plants in Vietnam report worker dissatisfaction. Local workers prefer Vietnamese management styles. Risk: turnover, strikes, quality defects, regulatory scrutiny.</div>
+      </div>
+      <div class="intangible-item" onclick="sendPrompt('How do I measure labor quality objectively for a manufacturing scorecard?')">
+        <div class="intangible-top">
+          <span class="intangible-label">Labor quality measurement</span>
+          <span class="risk-badge risk-md">Medium</span>
+        </div>
+        <div class="intangible-desc">Proposed objective proxy: defect rate per 1,000 units + rework hours + annual turnover %. Vietnam tracks ~2.1% defect rate vs China ~1.4% (BOE) — gap narrowing as training matures.</div>
+      </div>
+      <div class="intangible-item" onclick="sendPrompt('What is Vietnams long term manufacturing trajectory given Chinese investment?')">
+        <div class="intangible-top">
+          <span class="intangible-label">Vietnam long-term growth trajectory</span>
+          <span class="risk-badge risk-md">Watch</span>
+        </div>
+        <div class="intangible-desc">Chinese FDI in Vietnam is building infrastructure and technology transfer — but also creating dependency and scrutiny. Long-term benefit requires Vietnam developing indigenous management capability.</div>
+      </div>
+      <div class="intangible-item" onclick="sendPrompt('What geopolitical risks should Best Buy model for manufacturing over the next 5 years?')">
+        <div class="intangible-top">
+          <span class="intangible-label">Geopolitical concentration risk</span>
+          <span class="risk-badge risk-hi">High risk</span>
+        </div>
+        <div class="intangible-desc">US-China trade war, Taiwan Strait tension, and South China Sea disputes all create correlated risk across China/Vietnam/Thailand. Best Buy needs regional diversification into South Asia.</div>
+      </div>
+    </div>
+    <div>
+      <div class="intangible-item" onclick="sendPrompt('What are other manufacturing location considerations beyond tariffs and cost?')">
+        <div class="intangible-top">
+          <span class="intangible-label">Intellectual property protection</span>
+          <span class="risk-badge risk-hi">High risk</span>
+        </div>
+        <div class="intangible-desc">China: significant IP leakage risk for branded products. Vietnam: improving but weaker IP regime. India &amp; Poland: stronger IP protection frameworks aligned with US expectations.</div>
+      </div>
+      <div class="intangible-item">
+        <div class="intangible-top">
+          <span class="intangible-label">ESG / supply chain transparency</span>
+          <span class="risk-badge risk-md">Medium</span>
+        </div>
+        <div class="intangible-desc">UFLPA (Uyghur Forced Labor Act) creates direct legal risk for products with Xinjiang inputs — even if assembled outside China. Full material traceability now required.</div>
+      </div>
+      <div class="intangible-item">
+        <div class="intangible-top">
+          <span class="intangible-label">Infrastructure reliability</span>
+          <span class="risk-badge risk-lo">Low–Med</span>
+        </div>
+        <div class="intangible-desc">China &amp; Vietnam: reliable. India: improving rapidly — power reliability in manufacturing corridors now 99%+. Poland: EU-standard. Brazil: variable.</div>
+      </div>
+      <div class="intangible-item">
+        <div class="intangible-top">
+          <span class="intangible-label">Regulatory / compliance risk</span>
+          <span class="risk-badge risk-md">Medium</span>
+        </div>
+        <div class="intangible-desc">Vietnam requires investment licenses and local partner structures. India improving under PLI scheme. Poland: full EU regulatory clarity. All changing faster than historical norms.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <div class="card-title">Proposed objective intangibles measurement framework</div>
+    <table class="score-table">
+      <thead><tr><th>Intangible factor</th><th>Objective proxy metric</th><th>Data source</th><th>Update frequency</th></tr></thead>
+      <tbody>
+        <tr><td>Labor quality</td><td>Defects per 1K units + rework rate</td><td>Supplier QC audit</td><td>Quarterly</td></tr>
+        <tr><td>Worker satisfaction</td><td>Annual turnover % + absenteeism</td><td>Factory HR data</td><td>Semi-annual</td></tr>
+        <tr><td>Mgmt effectiveness</td><td>OEE (Overall Equipment Effectiveness)</td><td>Plant metrics</td><td>Monthly</td></tr>
+        <tr><td>Geopolitical risk</td><td>Oxford Geopolitical Risk Index</td><td>Third-party index</td><td>Annual</td></tr>
+        <tr><td>IP protection</td><td>IP Index score (US CoC)</td><td>US Chamber report</td><td>Annual</td></tr>
+        <tr><td>ESG / forced labor</td><td>UFLPA audit pass rate</td><td>CBP / auditor</td><td>Per shipment</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- REGION SCORER TAB -->
+<div id="tab-scorer" class="tab-content dashboard">
+  <div class="section-header">Adjust weights — scores update in real time</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Weighted criteria</div>
+      <div class="slider-row"><span class="slider-label">Labor quality</span><input type="range" min="0" max="30" value="20" id="w-lq" oninput="updateScores()"><span class="slider-val" id="wv-lq">20</span></div>
+      <div class="slider-row"><span class="slider-label">Labor cost</span><input type="range" min="0" max="30" value="25" id="w-lc" oninput="updateScores()"><span class="slider-val" id="wv-lc">25</span></div>
+      <div class="slider-row"><span class="slider-label">Transport cost</span><input type="range" min="0" max="30" value="15" id="w-tc" oninput="updateScores()"><span class="slider-val" id="wv-tc">15</span></div>
+      <div class="slider-row"><span class="slider-label">Tariff rate</span><input type="range" min="0" max="40" value="25" id="w-tr" oninput="updateScores()"><span class="slider-val" id="wv-tr">25</span></div>
+      <div class="slider-row"><span class="slider-label">Geopolitical risk</span><input type="range" min="0" max="30" value="10" id="w-gp" oninput="updateScores()"><span class="slider-val" id="wv-gp">10</span></div>
+      <div class="slider-row"><span class="slider-label">IP &amp; ESG</span><input type="range" min="0" max="30" value="5" id="w-ip" oninput="updateScores()"><span class="slider-val" id="wv-ip">5</span></div>
+      <div style="font-size:11px; color:var(--color-text-secondary); margin-top:6px">Total weight: <span id="total-weight" style="font-weight:500">100</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Live ranking</div>
+      <div id="winner-area"></div>
+      <table class="score-table" id="score-table">
+        <thead><tr><th>Rank</th><th>Region</th><th>Labor Q</th><th>Labor $</th><th>Transport</th><th>Tariff</th><th>Geo</th><th>IP/ESG</th><th>Score</th></tr></thead>
+        <tbody id="score-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TIMELINE TAB -->
+<div id="tab-timeline" class="tab-content dashboard">
+  <div class="section-header">Future conditions — model inputs that change over time</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Conditions to model 2025–2030</div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#D85A30"></div>
+        <div class="tl-content">
+          <div class="tl-title">Tariff trajectory (2025–2027)</div>
+          <div class="tl-desc">Model 3 scenarios: tariff freeze, escalation (+20pp), and rollback (trade deal). Each scenario should trigger different optimal region weights in the dashboard.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#BA7517"></div>
+        <div class="tl-content">
+          <div class="tl-title">Vietnam wage inflation (3–6%/yr)</div>
+          <div class="tl-desc">Vietnam's labor cost advantage narrows ~4% annually. By 2028, India likely matches Vietnam on total labor cost. Model: base, accelerated, decelerated wage scenarios.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#378ADD"></div>
+        <div class="tl-content">
+          <div class="tl-title">India PLI scheme maturity</div>
+          <div class="tl-desc">India's Production Linked Incentive scheme adds 4–6% subsidy for electronics through 2027. This model input expires — track policy renewal annually.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#1D9E75"></div>
+        <div class="tl-content">
+          <div class="tl-title">Supply chain panel proximity</div>
+          <div class="tl-desc">Panel supply is >85% in South Korea / China / Taiwan. As panel fabs shift (Samsung in India), proximity scores will update. Revisit 2026.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#7F77DD"></div>
+        <div class="tl-content">
+          <div class="tl-title">China re-engagement risk / opportunity</div>
+          <div class="tl-desc">If US-China trade normalization occurs (30% probability scenario), China's cost advantage returns. This model should include a "normalization" toggle scenario.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#888780"></div>
+        <div class="tl-content">
+          <div class="tl-title">Taiwan Strait risk escalation</div>
+          <div class="tl-desc">An escalation scenario would disrupt panel supply globally, increase freight costs 40–80%, and make India the primary strategic beneficiary. Model probability at 15% over 5 years.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Other conditions to consider</div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#D05538"></div>
+        <div class="tl-content">
+          <div class="tl-title">Chinese management exodus from Vietnam</div>
+          <div class="tl-desc">As Vietnamese workers and supervisors gain training, Chinese expat management could be phased out — reducing labor friction. Timeline: 3–5 years per facility.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#3B8BD4"></div>
+        <div class="tl-content">
+          <div class="tl-title">Carbon border tax (EU CBAM)</div>
+          <div class="tl-desc">Poland gains advantage if EU CBAM extends to electronics (currently steel/cement). Track EU policy 2026–2027 for impact on sourcing to EU-bound units.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#639922"></div>
+        <div class="tl-content">
+          <div class="tl-title">US domestic manufacturing incentive (CHIPS analog)</div>
+          <div class="tl-desc">Potential "Electronics CHIPS Act" provisions. Mexico benefits most as near-shore option. Monitor congressional budget discussions from 2026 onward.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:#533B89"></div>
+        <div class="tl-content">
+          <div class="tl-title">Currency volatility</div>
+          <div class="tl-desc">VND, INR, THB all carry USD exposure. Lock 6-month forwards when favorable — add a currency hedge cost model updated quarterly from Bloomberg FX forwards data.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const regionData = {
+  'Vietnam':  { lq: 72, lc: 88, tc: 78, tr: 60, gp: 65, ip: 62 },
+  'India':    { lq: 70, lc: 85, tc: 72, tr: 78, gp: 78, ip: 80 },
+  'Thailand': { lq: 78, lc: 78, tc: 76, tr: 65, gp: 72, ip: 74 },
+  'Poland':   { lq: 88, lc: 52, tc: 55, tr: 76, gp: 88, ip: 92 },
+  'Mexico':   { lq: 74, lc: 68, tc: 88, tr: 95, gp: 80, ip: 76 },
+  'China':    { lq: 82, lc: 72, tc: 80, tr: 12, gp: 38, ip: 44 },
+};
+
+const keys = ['lq','lc','tc','tr','gp','ip'];
+const kMap = { lq:'Labor Q', lc:'Labor $', tc:'Transport', tr:'Tariff', gp:'Geo', ip:'IP/ESG' };
+
+function updateScores() {
+  const weights = {};
+  let total = 0;
+  keys.forEach(k => {
+    const v = parseInt(document.getElementById('w-'+k).value);
+    weights[k] = v;
+    total += v;
+    document.getElementById('wv-'+k).textContent = v;
+  });
+  document.getElementById('total-weight').textContent = total;
+
+  const scored = Object.entries(regionData).map(([name, scores]) => {
+    let weighted = 0;
+    keys.forEach(k => weighted += scores[k] * weights[k]);
+    return { name, scores, weighted: total > 0 ? weighted / total : 0 };
+  }).sort((a,b) => b.weighted - a.weighted);
+
+  const body = document.getElementById('score-body');
+  const rankClasses = ['rank-1','rank-2','rank-3','','','',''];
+  body.innerHTML = scored.map((r, i) => {
+    const cls = rankClasses[i] || '';
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const cells = keys.map(k => {
+      const v = r.scores[k];
+      const sc = v >= 80 ? 's-green' : v >= 65 ? 's-teal' : v >= 50 ? 's-amber' : 's-red';
+      return `<td><span class="score-pill ${sc}">${v}</span></td>`;
+    }).join('');
+    return `<tr class="${cls}"><td>${medal} ${i+1}</td><td style="font-weight:500">${r.name}</td>${cells}<td style="font-weight:500;color:var(--color-text-primary)">${r.weighted.toFixed(1)}</td></tr>`;
+  }).join('');
+
+  const winner = scored[0];
+  document.getElementById('winner-area').innerHTML = `
+    <div class="winner-banner">
+      <span class="winner-crown">🏆</span>
+      <div><div class="winner-name">${winner.name}</div><div class="winner-text">Top-ranked region at current weights</div></div>
+    </div>`;
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+updateScores();
+</script>
